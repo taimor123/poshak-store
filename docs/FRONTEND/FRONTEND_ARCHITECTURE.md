@@ -9,8 +9,8 @@
 | Components | shadcn/ui primitives, custom commerce set | [COMPONENT_LIBRARY.md](../DESIGN_SYSTEM/COMPONENT_LIBRARY.md) |
 | Client state | **Zustand** (cart drawer, gallery, UI state only) | Server owns all truth; client state is ephemeral UI |
 | Forms | react-hook-form + **zod** (schemas shared with server) | One validation source |
-| Data mutations | **Server Actions** for storefront; route handlers for webhooks/uploads | Fewer API round-trips, progressive enhancement |
-| Auth session | Auth.js (NextAuth v5) | [BACKEND_ARCHITECTURE.md §Auth](../BACKEND/BACKEND_ARCHITECTURE.md) |
+| Data mutations | **Client-side fetches / Server API calls** | Connects to `poshak-store-apis` backend |
+| Auth session | Auth.js (NextAuth v5) | Validated against backend API |
 | Images | next/image + Cloudinary loader | [IMAGE_GUIDELINES.md](../FASHION_DOMAIN/IMAGE_GUIDELINES.md) |
 
 ## Route map (App Router)
@@ -56,8 +56,8 @@ Stock-sensitive UI (size chip states, "only 2 left") renders server-side per req
 
 ## Data flow rules
 
-1. **Server Components fetch, Client Components interact.** Data enters via props. No `useEffect`-fetching; no client-side Prisma, obviously.
-2. **Mutations are Server Actions** (`'use server'`) validated with the same zod schemas as the forms: `addToCart`, `updateCartLine`, `placeOrder`, `cancelOrder`, `requestReturn`, admin CRUD. Each action re-checks auth/role — never trust the caller.
+1. **Server Components fetch, Client Components interact.** Data enters via props fetched from the Node.js API. No client-side Prisma.
+2. **Mutations are API Calls** validated with the same zod schemas as the forms: `addToCart`, `updateCartLine`, `placeOrder`, `cancelOrder`, `requestReturn`, admin CRUD. Each API call re-checks auth/role on the backend.
 3. **Cart state:** server cart is truth; Zustand mirrors line count + drawer open state, hydrated from a server component; guest carts per [CART_FLOW.md §Storage](../ECOMMERCE_CORE/CART_FLOW.md).
 4. **Checkout** is one client island with sessionStorage persistence and an idempotency key per [CHECKOUT_FLOW.md](../ECOMMERCE_CORE/CHECKOUT_FLOW.md).
 5. **URL is state** for filters/sort/pagination — no filter state in stores ([FEATURE_SPECIFICATION.md §1.2](../PRODUCT/FEATURE_SPECIFICATION.md)).
@@ -69,9 +69,8 @@ src/
 ├── app/                  # routes only — thin, compose from below
 ├── components/{ui,commerce,admin,layout}/
 ├── lib/
-│   ├── actions/          # server actions (cart.ts, orders.ts, admin/*.ts)
-│   ├── services/         # domain logic shared with route handlers (BACKEND_ARCHITECTURE.md)
-│   ├── validation/       # zod schemas (shared client/server)
+│   ├── actions/          # server actions (mostly API proxies for mutations)
+│   ├── validation/       # zod schemas (shared with backend)
 │   ├── money.ts          # formatPKR, paisa math — the only money code
 │   ├── auth.ts  db.ts  cloudinary.ts
 ├── stores/               # zustand (ui-only state)

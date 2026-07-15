@@ -18,10 +18,10 @@ Status: Agreed 2026-07-10 · Supersedes nothing — this sequences the existing 
 ## Build phases
 
 ### Phase 0 — Scaffold (days 1–2)
-create-next-app (TS strict, Tailwind, App Router) · Prisma + Docker Postgres · `tokens.css` from [COLOR_SYSTEM.md](../DESIGN_SYSTEM/COLOR_SYSTEM.md)/[TYPOGRAPHY_SYSTEM.md](../DESIGN_SYSTEM/TYPOGRAPHY_SYSTEM.md) · shadcn/ui init · directory layout per [FRONTEND_ARCHITECTURE.md](../FRONTEND/FRONTEND_ARCHITECTURE.md) · CI (typecheck, lint, vitest) · Vercel + Neon wired.
+Create `poshak-store-app` (Next.js 15, App Router, TypeScript, Tailwind) and `poshak-store-apis` (Node.js/Express, Prisma, TypeScript) folders. Set up Vercel for frontend and Neon for backend DB.
 
 ### Phase 1 — Domain foundation (days 2–5)
-Prisma schema from [DATABASE_SCHEMA.md](../DATABASE/DATABASE_SCHEMA.md) (skip Reservation, ReturnRequest tables' UI but keep tables — migrations are cheap now, painful later) · seed: categories ([CATEGORY_TAXONOMY.md](../FASHION_DOMAIN/CATEGORY_TAXONOMY.md) minus Bridal), attribute sets, size charts, 20 demo products · services skeleton: `catalog`, `sizing.resolveChart` (the override logic — unit-test this first), `inventory.adjust` + ledger, `config`.
+In `poshak-store-apis`: Prisma schema from [DATABASE_SCHEMA.md](../DATABASE/DATABASE_SCHEMA.md) · seed: categories, attribute sets, size charts, 20 demo products · services skeleton: `catalog`, `sizing.resolveChart`, `inventory.adjust` + ledger, `config`. Initialize Express API routes.
 
 ### Phase 2 — Catalog, read-only storefront (week 2)
 Home (per the approved mockups in [docs/design/mockups/](../DESIGN_SYSTEM/mockups/)) · category pages with filters/sort in URL · search · PDP with size selector + override-aware chart (stitched) and fabric-contents table (unstitched) · Cloudinary rendering pipeline. **Milestone: browsable store with demo data on vercel.app.**
